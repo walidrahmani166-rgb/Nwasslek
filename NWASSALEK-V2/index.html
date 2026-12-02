@@ -1,0 +1,831 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#101010">
+
+<title>NWASSALEK | نوصلك</title>
+
+<style>
+
+:root{
+
+  --black:#101010;
+
+  --dark:#191919;
+
+  --red:#e32636;
+
+  --white:#fff;
+
+  --gray:#aaa;
+
+  --border:#303030;
+
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+
+  background:var(--black);
+
+  color:var(--white);
+
+  font-family:Arial,Tahoma,sans-serif;
+
+  line-height:1.7;
+
+}
+
+button,input,textarea,select{font:inherit}
+
+button{cursor:pointer}
+
+.container{width:min(1100px,92%);margin:auto}
+
+header{
+
+  border-bottom:1px solid var(--border);
+
+  padding:16px 0;
+
+  position:sticky;top:0;z-index:10;
+
+  background:#101010f2;
+
+  backdrop-filter:blur(10px);
+
+}
+
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+
+.logo span{color:var(--red)}
+
+.langs{display:flex;gap:6px}
+
+.langs button{
+
+  background:var(--dark);color:white;border:1px solid var(--border);
+
+  padding:6px 10px;border-radius:8px;font-size:13px
+
+}
+
+.langs button.active{background:var(--red);border-color:var(--red)}
+
+.hero{text-align:center;padding:65px 15px 45px}
+
+.hero .tag{
+
+  display:inline-block;background:#e3263620;color:#ff6672;
+
+  border:1px solid #e3263655;padding:5px 14px;border-radius:30px;
+
+  font-size:13px;margin-bottom:15px
+
+}
+
+.hero h1{font-size:clamp(35px,7vw,65px);line-height:1.2;font-weight:900}
+
+.hero h1 span{color:var(--red)}
+
+.hero p{color:var(--gray);max-width:600px;margin:18px auto}
+
+.primary{
+
+  display:inline-block;background:var(--red);color:white;border:0;
+
+  border-radius:10px;padding:13px 25px;font-weight:bold;text-decoration:none
+
+}
+
+section{padding:35px 0}
+
+.section-title{text-align:center;font-size:27px;margin-bottom:22px}
+
+.section-title span{color:var(--red)}
+
+.services{
+
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+
+}
+
+.service{
+
+  background:var(--dark);border:1px solid var(--border);
+
+  border-radius:14px;padding:20px 8px;text-align:center;
+
+  color:white;transition:.2s
+
+}
+
+.service:hover,.service.selected{
+
+  border-color:var(--red);background:#e3263618;transform:translateY(-3px)
+
+}
+
+.service .emoji{font-size:30px;display:block;margin-bottom:8px}
+
+.service strong{font-size:15px}
+
+.panel{
+
+  background:var(--dark);border:1px solid var(--border);
+
+  border-radius:18px;padding:22px;margin:15px auto;max-width:760px
+
+}
+
+label{display:block;font-size:14px;margin:12px 0 5px;color:#ddd}
+
+input,textarea,select{
+
+  width:100%;padding:12px;border-radius:9px;
+
+  border:1px solid var(--border);background:#101010;color:white;
+
+  outline:none
+
+}
+
+input:focus,textarea:focus,select:focus{border-color:var(--red)}
+
+textarea{resize:vertical;min-height:75px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.price{
+
+  margin-top:18px;padding:17px;background:#101010;
+
+  border:1px solid var(--border);border-radius:12px;text-align:center
+
+}
+
+.price strong{font-size:32px;color:var(--red)}
+
+.note{font-size:12px;color:var(--gray);margin-top:6px}
+
+.status{font-size:13px;color:#bbb;margin-top:8px}
+
+.full{width:100%;margin-top:18px}
+
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+.info{
+
+  background:var(--dark);border:1px solid var(--border);
+
+  border-radius:14px;padding:18px;text-align:center
+
+}
+
+.info b{display:block;color:var(--red);font-size:22px}
+
+footer{border-top:1px solid var(--border);padding:25px 0;text-align:center;color:var(--gray);font-size:13px}
+
+footer a{color:white;text-decoration:none;margin:0 8px}
+
+.hidden{display:none}
+
+@media(max-width:650px){
+
+  .services{grid-template-columns:repeat(2,1fr)}
+
+  .grid2,.info-grid{grid-template-columns:1fr}
+
+  .hero{padding-top:45px}
+
+  .panel{padding:16px}
+
+  .logo{font-size:21px}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div class="container nav">
+
+  <div class="logo">NWASSA<span>LEK</span></div>
+
+  <div class="langs">
+
+   <button class="active" onclick="setLang('ar',this)">AR</button>
+
+   <button onclick="setLang('fr',this)">FR</button>
+
+   <button onclick="setLang('en',this)">EN</button>
+
+  </div>
+
+ </div>
+
+</header>
+
+<main>
+
+ <div class="hero container">
+
+  <div class="tag" data-i="tag">خدمة التوصيل في المدية والمناطق المجاورة</div>
+
+  <h1>نوصلك <span>وين ما كنت</span></h1>
+
+  <p data-i="heroText">ماكلة، طرود، أدوية وكل ما تحتاجه. اطلب توصيلك بسهولة وسرعة.</p>
+
+  <a href="#order" class="primary" data-i="orderNow">اطلب الآن</a>
+
+ </div>
+
+ <section class="container">
+
+  <h2 class="section-title" data-i="servicesTitle">خدمات <span>NWASSALEK</span></h2>
+
+  <div class="services">
+
+   <button class="service selected" onclick="chooseService('food',this)">
+
+    <span class="emoji">🍔</span><strong data-i="food">ماكلة</strong>
+
+   </button>
+
+   <button class="service" onclick="chooseService('parcel',this)">
+
+    <span class="emoji">📦</span><strong data-i="parcel">طرد</strong>
+
+   </button>
+
+   <button class="service" onclick="chooseService('medicine',this)">
+
+    <span class="emoji">💊</span><strong data-i="medicine">دواء</strong>
+
+   </button>
+
+   <button class="service" onclick="chooseService('other',this)">
+
+    <span class="emoji">🛍️</span><strong data-i="other">أشياء أخرى</strong>
+
+   </button>
+
+  </div>
+
+ </section>
+
+ <section class="container" id="order">
+
+  <h2 class="section-title" data-i="calcTitle">احسب <span>سعر التوصيل</span></h2>
+
+  <div class="panel">
+
+   <label data-i="distanceLabel">المسافة بالكيلومتر</label>
+
+   <input id="distance" type="number" min="0.1" step="0.1" placeholder="مثال: 2.5" oninput="calculate()">
+
+   <p class="note" data-i="distanceNote">أدخل المسافة يدوياً. سنضيف حساب المسار على الخريطة في مرحلة لاحقة.</p>
+
+   <div class="price">
+
+    <div data-i="estimatedPrice">السعر التقديري</div>
+
+    <strong id="price">— دج</strong>
+
+    <div id="priceNote" class="note" data-i="enterDistance">أدخل المسافة لحساب السعر</div>
+
+    <div id="weatherStatus" class="status"></div>
+
+   </div>
+
+  </div>
+
+  <h2 class="section-title" data-i="formTitle">معلومات <span>الطلب</span></h2>
+
+  <div class="panel">
+
+   <div class="grid2">
+
+    <div>
+
+     <label data-i="name">الاسم الكامل</label>
+
+     <input id="customerName" placeholder="الاسم">
+
+    </div>
+
+    <div>
+
+     <label data-i="phone">رقم الهاتف</label>
+
+     <input id="customerPhone" type="tel" placeholder="05XXXXXXXX">
+
+    </div>
+
+   </div>
+
+   <label data-i="pickup">مكان الاستلام</label>
+
+   <input id="pickup" placeholder="من أين نستلم الطلب؟">
+
+   <label data-i="destination">مكان التوصيل</label>
+
+   <input id="destination" placeholder="إلى أين نوصله؟">
+
+   <label id="detailsLabel" data-i="details">تفاصيل الطلب</label>
+
+   <textarea id="details" placeholder="اكتب تفاصيل طلبك هنا"></textarea>
+
+   <label data-i="notes">ملاحظات إضافية (اختياري)</label>
+
+   <textarea id="notes" placeholder="أي معلومات أخرى"></textarea>
+
+   <button class="primary full" onclick="sendOrder()" data-i="send">إرسال الطلب عبر WhatsApp</button>
+
+   <p class="note" data-i="confirmNote">السعر النهائي للطلبات التي تتجاوز 10 كم أو خارج منطقة الخدمة يحتاج تأكيد الإدارة.</p>
+
+  </div>
+
+ </section>
+
+ <section class="container">
+
+  <h2 class="section-title" data-i="loyaltyTitle">بطاقة <span>الوفاء</span></h2>
+
+  <div class="panel" style="text-align:center">
+
+   <div style="font-size:35px">🏆</div>
+
+   <h3 data-i="loyaltyHeadline">كل توصيل يقربك للمكافأة!</h3>
+
+   <p style="color:#bbb" data-i="loyaltyText">اجمع 10 أختام مقابل 10 توصيلات مكتملة، واستفد من تخفيض 50 دج على التوصيلة القادمة.</p>
+
+   <div style="color:var(--red);font-size:24px;margin-top:10px">● ● ● ● ● ● ● ● ● ●</div>
+
+   <p class="note" data-i="loyaltyNote">تسجيل الأختام وتأكيد المكافآت يتم من طرف الإدارة.</p>
+
+  </div>
+
+ </section>
+
+ <section class="container">
+
+  <div class="info-grid">
+
+   <div class="info"><b>4</b><span data-i="servicesCount">أنواع من الخدمات</span></div>
+
+   <div class="info"><b>3</b><span data-i="languagesCount">لغات</span></div>
+
+   <div class="info"><b>10</b><span data-i="loyaltyCount">توصيلات للمكافأة</span></div>
+
+  </div>
+
+ </section>
+
+</main>
+
+<footer>
+
+ <div class="container">
+
+  <div class="logo">NWASSA<span>LEK</span></div>
+
+  <p data-i="footerText">نوصلك وين ما كنت — المدية والمناطق المجاورة</p>
+
+  <p style="margin:10px">
+
+   <a href="https://wa.me/213564703076">WhatsApp</a>
+
+   <a href="https://instagram.com/">Instagram</a>
+
+   <a href="https://tiktok.com/">TikTok</a>
+
+  </p>
+
+  <p>© 2026 NWASSALEK. All rights reserved.</p>
+
+ </div>
+
+</footer>
+
+<script>
+
+const WHATSAPP_NUMBER = "213564703076";
+
+const MEDEA = { latitude: 36.264, longitude: 2.753 };
+
+let currentService = "food";
+
+let currentLang = "ar";
+
+let weatherExtra = false;
+
+let weatherLoaded = false;
+
+const translations = {
+
+ ar:{
+
+  tag:"خدمة التوصيل في المدية والمناطق المجاورة",
+
+  heroText:"ماكلة، طرود، أدوية وكل ما تحتاجه. اطلب توصيلك بسهولة وسرعة.",
+
+  orderNow:"اطلب الآن",servicesTitle:"خدمات NWASSALEK",
+
+  food:"ماكلة",parcel:"طرد",medicine:"دواء",other:"أشياء أخرى",
+
+  calcTitle:"احسب سعر التوصيل",distanceLabel:"المسافة بالكيلومتر",
+
+  distanceNote:"أدخل المسافة يدوياً. سنضيف حساب المسار على الخريطة في مرحلة لاحقة.",
+
+  estimatedPrice:"السعر التقديري",enterDistance:"أدخل المسافة لحساب السعر",
+
+  formTitle:"معلومات الطلب",name:"الاسم الكامل",phone:"رقم الهاتف",
+
+  pickup:"مكان الاستلام",destination:"مكان التوصيل",
+
+  details:"تفاصيل الطلب",notes:"ملاحظات إضافية (اختياري)",
+
+  send:"إرسال الطلب عبر WhatsApp",
+
+  confirmNote:"السعر النهائي للطلبات التي تتجاوز 10 كم أو خارج منطقة الخدمة يحتاج تأكيد الإدارة.",
+
+  loyaltyTitle:"بطاقة الوفاء",loyaltyHeadline:"كل توصيل يقربك للمكافأة!",
+
+  loyaltyText:"اجمع 10 أختام مقابل 10 توصيلات مكتملة، واستفد من تخفيض 50 دج على التوصيلة القادمة.",
+
+  loyaltyNote:"تسجيل الأختام وتأكيد المكافآت يتم من طرف الإدارة.",
+
+  servicesCount:"أنواع من الخدمات",languagesCount:"لغات",
+
+  loyaltyCount:"توصيلات للمكافأة",footerText:"نوصلك وين ما كنت — المدية والمناطق المجاورة",
+
+  custom:"السعر حسب الاتفاق مع الإدارة",
+
+  weatherOn:"تمت إضافة زيادة الطقس 15%",weatherOff:"لا توجد زيادة بسبب الطقس حالياً",
+
+  invalidDistance:"أدخل مسافة صحيحة",missing:"يرجى ملء الاسم والهاتف ومكان الاستلام والتوصيل.",
+
+  sent:"سيتم فتح WhatsApp لإرسال طلبك.",
+
+  weatherError:"تعذر جلب حالة الطقس؛ السعر دون زيادة الطقس.",
+
+  detailsFood:"ما اسم المطعم أو الوجبة؟",
+
+  detailsParcel:"ما محتوى الطرد؟",
+
+  detailsMedicine:"اسم الدواء أو الصيدلية",
+
+  detailsOther:"ما الشيء الذي تريد توصيله؟"
+
+ },
+
+ fr:{
+
+  tag:"Livraison à Médéa et dans les régions voisines",
+
+  heroText:"Repas, colis, médicaments et vos autres besoins. Commandez facilement.",
+
+  orderNow:"Commander",servicesTitle:"Services NWASSALEK",
+
+  food:"Repas",parcel:"Colis",medicine:"Médicaments",other:"Autres",
+
+  calcTitle:"Calculer le prix",distanceLabel:"Distance en kilomètres",
+
+  distanceNote:"Saisissez la distance manuellement. Le calcul d'itinéraire sera ajouté ultérieurement.",
+
+  estimatedPrice:"Prix estimé",enterDistance:"Saisissez la distance",
+
+  formTitle:"Informations de commande",name:"Nom complet",phone:"Téléphone",
+
+  pickup:"Lieu de récupération",destination:"Adresse de livraison",
+
+  details:"Détails de la commande",notes:"Notes supplémentaires (facultatif)",
+
+  send:"Envoyer via WhatsApp",
+
+  confirmNote:"Les commandes de plus de 10 km ou hors zone nécessitent une confirmation.",
+
+  loyaltyTitle:"Carte fidélité",loyaltyHeadline:"Chaque livraison vous rapproche d'une récompense !",
+
+  loyaltyText:"10 livraisons terminées = 50 DA de réduction sur la prochaine livraison.",
+
+  loyaltyNote:"Les tampons et les récompenses sont validés par l'administration.",
+
+  servicesCount:"Types de services",languagesCount:"Langues",
+
+  loyaltyCount:"Livraisons pour la récompense",footerText:"NWASSALEK — Médéa et régions voisines",
+
+  custom:"Prix à confirmer par l'administration",
+
+  weatherOn:"Supplément météo de 15 % appliqué",weatherOff:"Pas de supplément météo actuellement",
+
+  invalidDistance:"Saisissez une distance valide",missing:"Veuillez remplir les champs obligatoires.",
+
+  sent:"WhatsApp va s'ouvrir pour envoyer votre commande.",
+
+  weatherError:"Météo indisponible ; prix sans supplément.",
+
+  detailsFood:"Restaurant ou repas ?",detailsParcel:"Contenu du colis ?",
+
+  detailsMedicine:"Médicament ou pharmacie",detailsOther:"Que souhaitez-vous livrer ?"
+
+ },
+
+ en:{
+
+  tag:"Delivery in Medea and nearby areas",
+
+  heroText:"Food, parcels, medicine and more. Order your delivery easily.",
+
+  orderNow:"Order now",servicesTitle:"NWASSALEK Services",
+
+  food:"Food",parcel:"Parcel",medicine:"Medicine",other:"Other items",
+
+  calcTitle:"Calculate delivery price",distanceLabel:"Distance in kilometres",
+
+  distanceNote:"Enter the distance manually. Map routing will be added in a later version.",
+
+  estimatedPrice:"Estimated price",enterDistance:"Enter distance to calculate",
+
+  formTitle:"Order information",name:"Full name",phone:"Phone number",
+
+  pickup:"Pickup location",destination:"Delivery location",
+
+  details:"Order details",notes:"Additional notes (optional)",
+
+  send:"Send order via WhatsApp",
+
+  confirmNote:"Orders above 10 km or outside the service area require admin confirmation.",
+
+  loyaltyTitle:"Loyalty card",loyaltyHeadline:"Every delivery gets you closer to a reward!",
+
+  loyaltyText:"Complete 10 deliveries and receive 50 DZD off your next delivery.",
+
+  loyaltyNote:"Stamps and rewards are confirmed by the administration.",
+
+  servicesCount:"Service types",languagesCount:"Languages",
+
+  loyaltyCount:"Deliveries for reward",footerText:"NWASSALEK — Medea and nearby areas",
+
+  custom:"Price to be confirmed by administration",
+
+  weatherOn:"15% weather surcharge applied",weatherOff:"No weather surcharge currently",
+
+  invalidDistance:"Enter a valid distance",missing:"Please complete the required fields.",
+
+  sent:"WhatsApp will open to send your order.",
+
+  weatherError:"Weather unavailable; no surcharge applied.",
+
+  detailsFood:"Restaurant or meal name?",detailsParcel:"What is in the parcel?",
+
+  detailsMedicine:"Medicine or pharmacy",detailsOther:"What would you like delivered?"
+
+ }
+
+};
+
+function setLang(lang,btn){
+
+ currentLang=lang;
+
+ document.documentElement.lang=lang;
+
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+
+ document.querySelectorAll(".langs button").forEach(b=>b.classList.remove("active"));
+
+ btn.classList.add("active");
+
+ document.querySelectorAll("[data-i]").forEach(el=>{
+
+  const key=el.dataset.i;
+
+  if(translations[lang][key]) el.textContent=translations[lang][key];
+
+ });
+
+ updateDetailsLabel();
+
+ calculate();
+
+}
+
+function chooseService(service,btn){
+
+ currentService=service;
+
+ document.querySelectorAll(".service").forEach(el=>el.classList.remove("selected"));
+
+ btn.classList.add("selected");
+
+ updateDetailsLabel();
+
+}
+
+function updateDetailsLabel(){
+
+ const t=translations[currentLang];
+
+ document.getElementById("detailsLabel").textContent=t.details;
+
+ document.getElementById("details").placeholder=
+
+  t["details"+currentService.charAt(0).toUpperCase()+currentService.slice(1)];
+
+}
+
+function basePrice(km){
+
+ if(km<=1) return 150;
+
+ if(km<=3) return 200;
+
+ if(km<=5) return 250;
+
+ if(km<=7) return 300;
+
+ if(km<=9) return 350;
+
+ if(km<=10) return 400;
+
+ return null;
+
+}
+
+function calculate(){
+
+ const km=parseFloat(document.getElementById("distance").value);
+
+ const priceEl=document.getElementById("price");
+
+ const noteEl=document.getElementById("priceNote");
+
+ const weatherEl=document.getElementById("weatherStatus");
+
+ if(!km || km<=0){
+
+  priceEl.textContent="— DZD";
+
+  noteEl.textContent=translations[currentLang].enterDistance;
+
+  weatherEl.textContent="";
+
+  return;
+
+ }
+
+ const base=basePrice(km);
+
+ if(base===null){
+
+  priceEl.textContent="—";
+
+  noteEl.textContent=translations[currentLang].custom;
+
+  weatherEl.textContent="";
+
+  return;
+
+ }
+
+ const finalPrice=weatherExtra?Math.ceil((base*1.15)/10)*10:base;
+
+ priceEl.textContent=finalPrice+" DZD";
+
+ noteEl.textContent=translations[currentLang].estimatedPrice;
+
+ weatherEl.textContent=weatherExtra?
+
+  translations[currentLang].weatherOn:
+
+  (weatherLoaded?translations[currentLang].weatherOff:"");
+
+}
+
+async function checkWeather(){
+
+ try{
+
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${MEDEA.latitude}&longitude=${MEDEA.longitude}&current=precipitation,wind_speed_10m&timezone=Africa%2FAlgiers`;
+
+  const response=await fetch(url);
+
+  if(!response.ok) throw new Error("Weather request failed");
+
+  const data=await response.json();
+
+  const rain=Number(data.current.precipitation||0);
+
+  const wind=Number(data.current.wind_speed_10m||0);
+
+  weatherExtra=rain>=0.2||wind>=35;
+
+  weatherLoaded=true;
+
+  calculate();
+
+ }catch(error){
+
+  weatherExtra=false;
+
+  weatherLoaded=false;
+
+  document.getElementById("weatherStatus").textContent=
+
+   translations[currentLang].weatherError;
+
+ }
+
+}
+
+function sendOrder(){
+
+ const t=translations[currentLang];
+
+ const name=document.getElementById("customerName").value.trim();
+
+ const phone=document.getElementById("customerPhone").value.trim();
+
+ const pickup=document.getElementById("pickup").value.trim();
+
+ const destination=document.getElementById("destination").value.trim();
+
+ const details=document.getElementById("details").value.trim();
+
+ const notes=document.getElementById("notes").value.trim();
+
+ const km=parseFloat(document.getElementById("distance").value);
+
+ const serviceName=t[currentService];
+
+ if(!name||!phone||!pickup||!destination){
+
+  alert(t.missing);return;
+
+ }
+
+ if(!km||km<=0){alert(t.invalidDistance);return;}
+
+ const base=basePrice(km);
+
+ const price=base===null?"À confirmer":
+
+  (weatherExtra?Math.ceil((base*1.15)/10)*10:base)+" DZD";
+
+ const message=
+
+`NWASSALEK - NEW ORDER
+
+Service: ${serviceName}
+
+Name: ${name}
+
+Phone: ${phone}
+
+Pickup: ${pickup}
+
+Destination: ${destination}
+
+Distance: ${km} km
+
+Estimated price: ${price}
+
+Details: ${details}
+
+Notes: ${notes}`;
+
+ const whatsappURL="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+
+ alert(t.sent);
+
+ window.open(whatsappURL,"_blank");
+
+}
+
+checkWeather();
+
+updateDetailsLabel();
+
+</script>
+
+</body>
+
+</html>
