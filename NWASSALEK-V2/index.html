@@ -665,85 +665,43 @@ function updateDetailsLabel(){
 
 }
 
-const MEDEA_AREAS=["مسجد النور","ساحة أول نوفمبر","المصلى","بزيوش","حي طحطوح","حي بوزيان (لاسيتي 10 آلاف)","باطي (السفلى والعليا)","عين الكبير","حي شلعلع","سوترانيت","حي 24 فيفري","عين الذهب","طريق الجزائر (Route d'Alger)","باب الأقواس","باب القرط","باب البركاني","باب الدزاير","الكوالة","الكتّاب","تاكبو","ثنية الحجر","الرمالي","حي السلام","مقدم بن يوسف","وادي الزيتون","الكابس (حي 15 ديسمبر)","ذراع السمار","لودي","عين الجردة","تمزقيدة","حوش المسعودي","الحمدانية","مكراز","رأس قلوش","مرج شكير","تلاعيش","الغزاغزة","كابيندة","رأس بيضا","بني عطلي","سيدي صحراوي","الريشبا","الداميات","تيبحرين","غرغارة","قطيطبن","تاخابيت","سيدي مسلم","الروايسية","عين العرائس","البول (Pôle Urbain)","دورة الشيخ بن عيسى","حوش بايزيد","وزرة (Ouzera)","ذراع بن غنيف","بن شكاو (Benchicao)","تيزي المهدي"];
+const MEDEA_AREAS=["مسجد النور (وسط المدينة)","حي المصلى","حي بزيوش","حي طحطوح","حي بوزيان (لاسيتي 10 آلاف)","حي شلعلع","باب الأقواص","باب القرط","باب البركاني","باب الدزاير (باب الجزائر)","حي الكوالة","حي الكتّاب","حي باطي (السفلى والعليا)","حي عين الكبير","سوتراتيت وحي 24 فيفري","حي تاكبو","ثنية الحجر","حي الرمالي","حي السلام","حي مقدم بن يوسف","وادي الزيتون","الكابس (حي 15 ديسمبر)","بلدية ذراع السمار","منطقة لودي (Lodi)","عين الجردة (القطب السكني)","بلدية تمزقيدة","دخلة واد السمار","حي 18 فيفري (المدخل الغربي)","محيط الجامعة (القطب القديم)","حي مكراز","مرج شكير","تلاعيش","منطقة الداميات (Damiette)","منطقة تيبحرين","منطقة غرغارة","قطيطن","تاخابيت","سيدي مسلم","الروايسية","عين العرائس","حي الغزاغزة","بني عطلي","سيدي صحراوي","حي كابيندة (Kabinda)","رأس قلوش","رأس بيضا والريشبا","حي عين الذهب","طريق الجزائر (Route d'Alger)","البول (القطب الحضري الجديد)","دورة الشيخ بن عيسى","حوش بايزيد","بلدية وزرة (Ouzera)","حوش المسعودي","بلدية الحمدانية","ذراع بن غنيف","بلدية بن شكاو","بلدية تيزي المهدي"];
+const AREA_POINTS={"مسجد النور (وسط المدينة)":{"lat":36.2654,"lon":2.7536,"referenceKm":"0.0 - 0.5"},"حي المصلى":{"lat":36.2638,"lon":2.7512,"referenceKm":"0.5 - 1.5"},"حي بزيوش":{"lat":36.2662,"lon":2.7575,"referenceKm":"0.5 - 1.5"},"حي طحطوح":{"lat":36.2618,"lon":2.7568,"referenceKm":"1.0 - 1.5"},"حي بوزيان (لاسيتي 10 آلاف)":{"lat":36.2598,"lon":2.7585,"referenceKm":"1.5 - 2.0"},"حي شلعلع":{"lat":36.2685,"lon":2.7485,"referenceKm":"1.5 - 2.5"},"باب الأقواص":{"lat":36.2668,"lon":2.7495,"referenceKm":"0.5 - 1.0"},"باب القرط":{"lat":36.2625,"lon":2.7498,"referenceKm":"0.8 - 1.2"},"باب البركاني":{"lat":36.2615,"lon":2.7545,"referenceKm":"0.8 - 1.2"},"باب الدزاير (باب الجزائر)":{"lat":36.2675,"lon":2.7562,"referenceKm":"0.5 - 1.0"},"حي الكوالة":{"lat":36.2648,"lon":2.7522,"referenceKm":"0.5 - 1.0"},"حي الكتّاب":{"lat":36.2658,"lon":2.7525,"referenceKm":"0.5 - 1.0"},"حي باطي (السفلى والعليا)":{"lat":36.2632,"lon":2.7555,"referenceKm":"1.0 - 1.5"},"حي عين الكبير":{"lat":36.2605,"lon":2.754,"referenceKm":"1.0 - 1.5"},"سوتراتيت وحي 24 فيفري":{"lat":36.2588,"lon":2.7615,"referenceKm":"1.5 - 2.5"},"حي تاكبو":{"lat":36.2715,"lon":2.7582,"referenceKm":"1.4 - 1.6"},"ثنية الحجر":{"lat":36.2745,"lon":2.7465,"referenceKm":"2.0 - 3.0"},"حي الرمالي":{"lat":36.272,"lon":2.742,"referenceKm":"2.0 - 3.0"},"حي السلام":{"lat":36.2682,"lon":2.7415,"referenceKm":"2.5 - 3.5"},"حي مقدم بن يوسف":{"lat":36.2665,"lon":2.7385,"referenceKm":"2.5 - 3.5"},"وادي الزيتون":{"lat":36.269,"lon":2.731,"referenceKm":"3.0 - 4.0"},"الكابس (حي 15 ديسمبر)":{"lat":36.2835,"lon":2.7365,"referenceKm":"3.5 - 4.5"},"بلدية ذراع السمار":{"lat":36.2718,"lon":2.7042,"referenceKm":"4.9"},"منطقة لودي (Lodi)":{"lat":36.266,"lon":2.712,"referenceKm":"5.0 - 6.0"},"عين الجردة (القطب السكني)":{"lat":36.2615,"lon":2.6925,"referenceKm":"7.0"},"بلدية تمزقيدة":{"lat":36.2985,"lon":2.695,"referenceKm":"7.0 - 8.0"},"دخلة واد السمار":{"lat":36.2635,"lon":2.725,"referenceKm":"3.5 - 4.5"},"حي 18 فيفري (المدخل الغربي)":{"lat":36.2675,"lon":2.734,"referenceKm":"2.5 - 3.5"},"محيط الجامعة (القطب القديم)":{"lat":36.2705,"lon":2.718,"referenceKm":"3.8 - 4.2"},"حي مكراز":{"lat":36.2487,"lon":2.7412,"referenceKm":"3.1 - 3.3"},"مرج شكير":{"lat":36.2525,"lon":2.7465,"referenceKm":"2.5 - 3.5"},"تلاعيش":{"lat":36.242,"lon":2.738,"referenceKm":"3.5 - 4.5"},"منطقة الداميات (Damiette)":{"lat":36.2285,"lon":2.7685,"referenceKm":"6.0"},"منطقة تيبحرين":{"lat":36.2155,"lon":2.7495,"referenceKm":"7.0 - 8.0"},"منطقة غرغارة":{"lat":36.235,"lon":2.728,"referenceKm":"5.0 - 8.0"},"قطيطن":{"lat":36.246,"lon":2.762,"referenceKm":"4.0 - 5.5"},"تاخابيت":{"lat":36.241,"lon":2.755,"referenceKm":"4.5 - 6.0"},"سيدي مسلم":{"lat":36.239,"lon":2.771,"referenceKm":"5.0 - 7.0"},"الروايسية":{"lat":36.254,"lon":2.765,"referenceKm":"3.0 - 4.5"},"عين العرائس":{"lat":36.232,"lon":2.759,"referenceKm":"5.5 - 7.0"},"حي الغزاغزة":{"lat":36.251,"lon":2.774,"referenceKm":"3.0 - 5.0"},"بني عطلي":{"lat":36.244,"lon":2.782,"referenceKm":"4.0 - 6.0"},"سيدي صحراوي":{"lat":36.247,"lon":2.789,"referenceKm":"4.0 - 6.0"},"حي كابيندة (Kabinda)":{"lat":36.2555,"lon":2.7785,"referenceKm":"3.0 - 5.0"},"رأس قلوش":{"lat":36.261,"lon":2.7695,"referenceKm":"2.0 - 3.5"},"رأس بيضا والريشبا":{"lat":36.2565,"lon":2.785,"referenceKm":"3.5 - 6.0"},"حي عين الذهب":{"lat":36.2608,"lon":2.7665,"referenceKm":"2.0 - 3.0"},"طريق الجزائر (Route d'Alger)":{"lat":36.268,"lon":2.775,"referenceKm":"1.0 - 4.0"},"البول (القطب الحضري الجديد)":{"lat":36.2645,"lon":2.7965,"referenceKm":"4.5 - 5.5"},"دورة الشيخ بن عيسى":{"lat":36.2665,"lon":2.8125,"referenceKm":"5.0"},"حوش بايزيد":{"lat":36.265,"lon":2.828,"referenceKm":"7.0"},"بلدية وزرة (Ouzera)":{"lat":36.2642,"lon":2.8485,"referenceKm":"9.2"},"حوش المسعودي":{"lat":36.308,"lon":2.772,"referenceKm":"8.0 - 10.0"},"بلدية الحمدانية":{"lat":36.3325,"lon":2.768,"referenceKm":"10.0 - 12.0"},"ذراع بن غنيف":{"lat":36.245,"lon":2.835,"referenceKm":"10.0 - 15.0"},"بلدية بن شكاو":{"lat":36.2085,"lon":2.845,"referenceKm":"14.0 - 16.0"},"بلدية تيزي المهدي":{"lat":36.185,"lon":2.878,"referenceKm":"18.0 - 22.0"}};
 // Configure confirmed per-area fees here, in DZD. No unconfirmed fee is invented.
 const AREA_SURCHARGES={};
 let distanceSource="manual",routeDistanceKm=null;
-const geocodeCache=new Map();
-function populateAreaSelects(){["pickupArea","destinationArea"].forEach(id=>{const el=document.getElementById(id);[...new Set(MEDEA_AREAS)].forEach(area=>{const o=document.createElement("option");o.value=area;o.textContent=area;el.appendChild(o);});});document.getElementById("pickupArea").addEventListener("change",clearRouteDistance);document.getElementById("destinationArea").addEventListener("change",clearRouteDistance);}
-function clearRouteDistance(){routeDistanceKm=null;distanceSource="manual";document.getElementById("distance").value="";document.getElementById("routeStatus").textContent="تم تغيير المنطقة. أعد حساب مسافة الطريق.";calculate();}
-function areaSurcharge(){return Number(AREA_SURCHARGES[document.getElementById("pickupArea").value]||0)+Number(AREA_SURCHARGES[document.getElementById("destinationArea").value]||0);}
-const AREA_ALIASES={
- "مسجد النور":["مسجد النور المدية","Mosquée En Nour Medea"],
- "ساحة أول نوفمبر":["ساحة أول نوفمبر المدية","Place du 1er Novembre Médéa"],
- "المصلى":["المصلى المدية","El M'sallah Médéa"],
- "بزيوش":["بزيوش المدية","Beziouch Médéa"],
- "حي طحطوح":["طحطوح المدية","Tahtouh Médéa"],
- "حي بوزيان (لاسيتي 10 آلاف)":["بوزيان المدية","Cité 10000 logements Bouziane Médéa"],
- "حي شلعلع":["شلعلع المدية","Chelalâa Médéa"],
- "باب الأقواس":["باب الأقواص المدية","Bab El Akwas Médéa"],
- "باب القرط":["باب القرط المدية","Bab El Kert Médéa"],
- "باب البركاني":["باب البركاني المدية","Bab El Berkani Médéa"],
- "باب الدزاير (باب الجزائر)":["باب الدزاير المدية","Bab Dzair Médéa"],
- "الكوالة":["الكوالة المدية","El Kouala Médéa"],
- "الكتّاب":["الكتاب المدية","El Kottab Médéa"],
- "باطي (السفلى والعليا)":["باتي المدية","Bati Médéa"],
- "حي السلام":["حي السلام المدية","Cité Es Salem Médéa"],
- "مقدم بن يوسف":["مقدم بن يوسف المدية","Mokadem Ben Youcef Médéa"],
- "الكابس (حي 15 ديسمبر)":["الكابس المدية","Cité 15 Décembre 2400 logements Médéa"],
- "ذراع السمار":["ذراع السمار","Draa Essamar Algeria"],
- "لودي":["لودي المدية","Lodi Médéa Algeria"],
- "عين الجردة":["عين الجردة ذراع السمار","Ain Djerda Draa Essamar"],
- "تمزقيدة":["تمزقيدة المدية","Tamesguida Médéa"],
- "مكراز":["مكراز المدية","Mekraz Médéa"],
- "مرج شكير":["مرج شكير المدية","Merdj Chekir Médéa"],
- "تلاعيش":["تلاعيش المدية","Talaich Médéa"],
- "الداميات":["الداميات المدية","Damiette Médéa"],
- "تيبحرين":["تيبحرين المدية","Tibehirine Médéa"],
- "غرغارة":["غرغارة المدية","Gargara Médéa"],
- "قطيطبن":["قطيطن المدية","Ktiten Médéa"],
- "تاخابيت":["تاخابيت المدية","Takhabit Médéa"],
- "سيدي مسلم":["سيدي مسلم المدية","Sidi Moussa Médéa"],
- "الروايسية":["الروايسية المدية","Rwaissia Médéa"],
- "عين العرائس":["عين العرائس المدية","Ain El Arais Médéa"],
- "البول (القطب الحضري)":["القطب الحضري المدية","Pole Urbain Médéa"],
- "دورة الشيخ بن عيسى":["دورة الشيخ بن عيسى المدية","Dourat Cheikh Ben Aissa Médéa"],
- "حوش بايزيد":["حوش بايزيد المدية","Haouch Bayazid Médéa"],
- "وزرة":["وزرة المدية","Ouzera Algeria"]
-};
-async function geocodeArea(area){
- if(geocodeCache.has(area)) return geocodeCache.get(area);
- const names=AREA_ALIASES[area]||[area+" Médéa","Médéa "+area];
- let candidates=[];
- for(const name of names){
-  const params=new URLSearchParams({format:"jsonv2",limit:"8",countrycodes:"dz",q:name+", Algeria",viewbox:"2.60,36.34,2.90,36.18",bounded:"1",addressdetails:"1"});
-  const response=await fetch("https://nominatim.openstreetmap.org/search?"+params.toString(),{headers:{"Accept-Language":"ar,fr,en"}});
-  if(!response.ok) throw new Error("تعذر الاتصال بخدمة تحديد المواقع");
-  const results=await response.json();
-  candidates=candidates.concat(results);
-  if(candidates.length) break;
- }
- if(!candidates.length) throw new Error("لم يتم العثور على «"+area+"» داخل نطاق المدية في الخريطة. اختر اسماً آخر أو أدخل المسافة يدوياً");
- // Keep results strictly inside the Médéa service bounding box and rank exact-name matches first.
- const valid=candidates.filter(x=>{const lat=Number(x.lat),lon=Number(x.lon);return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=36.18&&lat<=36.34&&lon>=2.60&&lon<=2.90;});
- if(!valid.length) throw new Error("نتيجة «"+area+"» خارج نطاق المدية؛ لم نعتمدها لتجنب سعر خاطئ");
- const normalize=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9\\u0600-\\u06ff]/g,"");
- const target=normalize(area);
- valid.sort((a,b)=>{
-  const an=normalize(a.name+" "+(a.display_name||"")),bn=normalize(b.name+" "+(b.display_name||""));
-  const as=an.includes(target)?2:1,bs=bn.includes(target)?2:1;
-  return bs-as;
+function populateAreaSelects(){
+ ["pickupArea","destinationArea"].forEach(id=>{
+  const el=document.getElementById(id);
+  [...new Set(MEDEA_AREAS)].forEach(area=>{
+   const o=document.createElement("option");o.value=area;o.textContent=area;el.appendChild(o);
+  });
  });
- const chosen=valid[0],point={lat:Number(chosen.lat),lon:Number(chosen.lon)};
- geocodeCache.set(area,point);
- return point;
+ document.getElementById("pickupArea").addEventListener("change",clearRouteDistance);
+ document.getElementById("destinationArea").addEventListener("change",clearRouteDistance);
+}
+function clearRouteDistance(){
+ routeDistanceKm=null;distanceSource="manual";
+ document.getElementById("distance").value="";
+ document.getElementById("routeStatus").textContent="تم تغيير المنطقة. أعد حساب مسافة الطريق.";
+ calculate();
+}
+function areaSurcharge(){
+ return Number(AREA_SURCHARGES[document.getElementById("pickupArea").value]||0)+Number(AREA_SURCHARGES[document.getElementById("destinationArea").value]||0);
+}
+// Coordinates are the user-supplied reference points for the 57 listed areas.
+// They represent area centers/landmarks, not exact door-to-door customer addresses.
+async function geocodeArea(area){
+ const point=AREA_POINTS[area];
+ if(!point) throw new Error("لا توجد إحداثيات مسجلة للمنطقة «"+area+"»");
+ return {lat:point.lat,lon:point.lon,referenceKm:point.referenceKm};
 }
 async function calculateRoute(){
  const from=document.getElementById("pickupArea").value,to=document.getElementById("destinationArea").value;
  const status=document.getElementById("routeStatus"),button=document.getElementById("routeButton");
  if(!from||!to){status.textContent="اختر منطقتي الاستلام والتوصيل أولاً.";return;}
  if(from===to){status.textContent="المنطقتان نفسهما. أدخل المسافة الفعلية بين العنوانين يدوياً للحصول على سعر أدق.";return;}
- button.disabled=true;button.textContent="جارٍ حساب الطريق...";status.textContent="جارٍ تحديد المنطقتين داخل مدينة المدية ثم حساب مسافة الطريق...";
+ button.disabled=true;button.textContent="جارٍ حساب الطريق...";status.textContent="جارٍ حساب مسار الطريق بين نقطتي الارتكاز المسجلتين للمنطقتين...";
  try{
   const p1=await geocodeArea(from),p2=await geocodeArea(to);
   const url="https://router.project-osrm.org/route/v1/driving/"+p1.lon+","+p1.lat+";"+p2.lon+","+p2.lat+"?overview=false&steps=false";
@@ -874,8 +832,6 @@ function sendOrder(){
 
  const pickupArea=document.getElementById("pickupArea").value;
  const destinationArea=document.getElementById("destinationArea").value;
- const pickup=document.getElementById("pickup").value.trim();
- const destination=document.getElementById("destination").value.trim();
 
  const details=document.getElementById("details").value.trim();
 
