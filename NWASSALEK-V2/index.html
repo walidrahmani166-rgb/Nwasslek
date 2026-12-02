@@ -307,11 +307,16 @@ footer a{color:white;text-decoration:none;margin:0 8px}
 
   <div class="panel">
 
-   <label data-i="distanceLabel">المسافة بالكيلومتر</label>
-
-   <input id="distance" type="number" min="0.1" step="0.1" placeholder="مثال: 2.5" oninput="calculate()">
-
-   <p class="note" data-i="distanceNote">أدخل المسافة يدوياً. سنضيف حساب المسار على الخريطة في مرحلة لاحقة.</p>
+   <div class="grid2">
+    <div><label data-i="pickupAreaLabel">منطقة الاستلام</label><select id="pickupArea"><option value="">اختر منطقة الاستلام</option></select></div>
+    <div><label data-i="destinationAreaLabel">منطقة التوصيل</label><select id="destinationArea"><option value="">اختر منطقة التوصيل</option></select></div>
+   </div>
+   <button class="primary full" type="button" id="routeButton" onclick="calculateRoute()">📍 احسب مسافة الطريق بالخريطة</button>
+   <p id="routeStatus" class="status" aria-live="polite">اختر المنطقتين ثم اضغط لحساب مسافة الطريق.</p>
+   <label data-i="distanceLabel">المسافة بالكيلومتر (إدخال يدوي عند الحاجة)</label>
+   <input id="distance" type="number" min="0.1" step="0.1" placeholder="مثال: 2.5" oninput="distanceSource='manual';calculate()">
+   <p class="note" data-i="distanceNote">نستعمل مسافة الطريق من الخرائط. إذا تعذر تحديد منطقة بدقة، أدخل المسافة الفعلية يدوياً.</p>
+   <p class="note" id="zoneFeeNote">زيادة المناطق: 0 دج إلى حين ضبط رسوم كل منطقة</p>
 
    <div class="price">
 
@@ -351,13 +356,10 @@ footer a{color:white;text-decoration:none;margin:0 8px}
 
    </div>
 
-   <label data-i="pickup">مكان الاستلام</label>
-
-   <input id="pickup" placeholder="من أين نستلم الطلب؟">
-
-   <label data-i="destination">مكان التوصيل</label>
-
-   <input id="destination" placeholder="إلى أين نوصله؟">
+   <label data-i="pickup">تفاصيل عنوان الاستلام (الشارع/رقم المنزل)</label>
+   <input id="pickup" placeholder="اكتب العنوان بالتفصيل">
+   <label data-i="destination">تفاصيل عنوان التوصيل (الشارع/رقم المنزل)</label>
+   <input id="destination" placeholder="اكتب العنوان بالتفصيل">
 
    <label id="detailsLabel" data-i="details">تفاصيل الطلب</label>
 
@@ -463,7 +465,8 @@ const translations = {
 
   calcTitle:"احسب سعر التوصيل",distanceLabel:"المسافة بالكيلومتر",
 
-  distanceNote:"أدخل المسافة يدوياً. سنضيف حساب المسار على الخريطة في مرحلة لاحقة.",
+  distanceNote:"نستعمل مسافة الطريق من الخرائط. إذا تعذر تحديد منطقة بدقة، أدخل المسافة الفعلية يدوياً.",
+  pickupAreaLabel:"منطقة الاستلام",destinationAreaLabel:"منطقة التوصيل",
 
   estimatedPrice:"السعر التقديري",enterDistance:"أدخل المسافة لحساب السعر",
 
@@ -519,7 +522,8 @@ const translations = {
 
   calcTitle:"Calculer le prix",distanceLabel:"Distance en kilomètres",
 
-  distanceNote:"Saisissez la distance manuellement. Le calcul d'itinéraire sera ajouté ultérieurement.",
+  distanceNote:"La distance routière est calculée sur la carte. Si une zone est mal localisée, saisissez la distance réelle manuellement.",
+  pickupAreaLabel:"Zone de récupération",destinationAreaLabel:"Zone de livraison",
 
   estimatedPrice:"Prix estimé",enterDistance:"Saisissez la distance",
 
@@ -571,7 +575,8 @@ const translations = {
 
   calcTitle:"Calculate delivery price",distanceLabel:"Distance in kilometres",
 
-  distanceNote:"Enter the distance manually. Map routing will be added in a later version.",
+  distanceNote:"Road distance is calculated using the map. If an area is located incorrectly, enter the actual distance manually.",
+  pickupAreaLabel:"Pickup area",destinationAreaLabel:"Delivery area",
 
   estimatedPrice:"Estimated price",enterDistance:"Enter distance to calculate",
 
@@ -663,6 +668,18 @@ function updateDetailsLabel(){
 
 }
 
+const MEDEA_AREAS=["البول","الداميات","شلعلع","مكراز","باطي","عين الكبير","سوترايت","بزيوش","24 فيفري","مصلى","مرج الشكير","ثنية الحجر","عين الذهب","تلاعيش","تاكبو","تاخابيت","الكتاب","قطيطـن","الكوالة","الغزاغزة","Route d’Alger","بني عطلي","رمالي","وادي الزيتون","عين العرائس","الروايسية","سيدي صحراوي","كابيندة","رأس قلوش","رأس بيضا","الريشبا","وزرة","حوش بايزيد","دورة الشيخ بن عيسى","دراع بن غنيف","دراع السمار","تيزي المهدي","تمزقيدة","حوش المسعودي","الحمدانية","بن شكاو"];
+// Configure confirmed per-area fees here, in DZD. No unconfirmed fee is invented.
+const AREA_SURCHARGES={};
+let distanceSource="manual",routeDistanceKm=null;
+const geocodeCache=new Map();
+function populateAreaSelects(){["pickupArea","destinationArea"].forEach(id=>{const el=document.getElementById(id);MEDEA_AREAS.forEach(area=>{const o=document.createElement("option");o.value=area;o.textContent=area;el.appendChild(o);});});}
+function clearRouteDistance(){routeDistanceKm=null;distanceSource="manual";document.getElementById("distance").value="";document.getElementById("routeStatus").textContent="تم تغيير المنطقة. أعد حساب مسافة الطريق.";calculate();}
+function areaSurcharge(){return Number(AREA_SURCHARGES[document.getElementById("pickupArea").value]||0)+Number(AREA_SURCHARGES[document.getElementById("destinationArea").value]||0);}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function geocodeMedeaArea(area){if(geocodeCache.has(area))return geocodeCache.get(area);const q=encodeURIComponent(area+", Médéa, Algeria");const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=dz&q="+q,{headers:{"Accept-Language":"ar,fr,en"}});if(!response.ok)throw new Error("تعذر الاتصال بخدمة تحديد المواقع");const results=await response.json();if(!results.length)throw new Error("لم يتم العثور على المنطقة: "+area);const point={lat:Number(results[0].lat),lon:Number(results[0].lon)};geocodeCache.set(area,point);return point;}
+async function calculateRoute(){const from=document.getElementById("pickupArea").value,to=document.getElementById("destinationArea").value,status=document.getElementById("routeStatus"),button=document.getElementById("routeButton");if(!from||!to){status.textContent="اختر المنطقتين أولاً.";return;}if(from===to){status.textContent="المنطقتان متطابقتان؛ أدخل المسافة الفعلية يدوياً إذا كان العنوانان مختلفين.";return;}button.disabled=true;button.textContent="جارٍ حساب الطريق...";status.textContent="جارٍ تحديد موقعي المنطقتين وحساب مسافة الطريق...";try{const p1=await geocodeMedeaArea(from);await wait(1100);const p2=await geocodeMedeaArea(to);const response=await fetch("https://router.project-osrm.org/route/v1/driving/"+p1.lon+","+p1.lat+";"+p2.lon+","+p2.lat+"?overview=false&steps=false");if(!response.ok)throw new Error("تعذر حساب الطريق");const data=await response.json();if(data.code!=="Ok"||!data.routes||!data.routes.length)throw new Error("لا يوجد مسار طريق متاح");routeDistanceKm=Math.round(data.routes[0].distance/100)/10;distanceSource="map";document.getElementById("distance").value=routeDistanceKm;status.textContent="مسافة الطريق المحسوبة: "+routeDistanceKm+" كم. تحقق من دقة تحديد الحي؛ إذا كان الموقع غير صحيح أدخل المسافة يدوياً.";calculate();}catch(error){routeDistanceKm=null;distanceSource="manual";status.textContent=error.message+" — أدخل المسافة الفعلية يدوياً، لن نعتمد تخميناً."; }finally{button.disabled=false;button.textContent="📍 احسب مسافة الطريق بالخريطة";}}
+
 function basePrice(km){
  const k=Math.ceil(km);
  const ladder={1:200,2:230,3:260,4:290,5:320,6:350,7:380,8:415,9:450,10:500};
@@ -697,7 +714,7 @@ function calculate(){
 
  }
 
- const base=basePrice(km);
+ const base=basePrice(km)+areaSurcharge();
 
  if(base===null){
 
@@ -712,6 +729,7 @@ function calculate(){
  }
 
  const finalPrice=finalDeliveryPrice(base,km);
+ document.getElementById("zoneFeeNote").textContent="زيادة المناطق: "+areaSurcharge()+" دج";
  priceEl.textContent=finalPrice+" DZD";
  priceEl.classList.remove("price-pop");
  void priceEl.offsetWidth;
@@ -769,8 +787,9 @@ function sendOrder(){
 
  const phone=document.getElementById("customerPhone").value.trim();
 
+ const pickupArea=document.getElementById("pickupArea").value;
+ const destinationArea=document.getElementById("destinationArea").value;
  const pickup=document.getElementById("pickup").value.trim();
-
  const destination=document.getElementById("destination").value.trim();
 
  const details=document.getElementById("details").value.trim();
@@ -781,7 +800,7 @@ function sendOrder(){
 
  const serviceName=t[currentService];
 
- if(!name||!phone||!pickup||!destination){
+ if(!name||!phone||!pickupArea||!destinationArea||!pickup||!destination){
 
   alert(t.missing);return;
 
@@ -803,11 +822,17 @@ Name: ${name}
 
 Phone: ${phone}
 
-Pickup: ${pickup}
+Pickup area: ${pickupArea}
 
-Destination: ${destination}
+Pickup address: ${pickup}
 
-Distance: ${km} km
+Destination area: ${destinationArea}
+
+Destination address: ${destination}
+
+Distance: ${km} km (${distanceSource==="map"?"map route":"manual entry"})
+
+Area surcharge: ${areaSurcharge()} DZD
 
 Estimated price: ${price}
 
@@ -855,6 +880,7 @@ function playSound(kind="click"){
 document.addEventListener("click",e=>{
  if(e.target.closest("button")&&!e.target.closest("#soundToggle")) playSound("click");
 });
+populateAreaSelects();
 checkWeather();
 updateDetailsLabel();
 
