@@ -673,9 +673,45 @@ const geocodeCache=new Map();
 function populateAreaSelects(){["pickupArea","destinationArea"].forEach(id=>{const el=document.getElementById(id);MEDEA_AREAS.forEach(area=>{const o=document.createElement("option");o.value=area;o.textContent=area;el.appendChild(o);});});}
 function clearRouteDistance(){routeDistanceKm=null;distanceSource="manual";document.getElementById("distance").value="";document.getElementById("routeStatus").textContent="تم تغيير المنطقة. أعد حساب مسافة الطريق.";calculate();}
 function areaSurcharge(){return Number(AREA_SURCHARGES[document.getElementById("pickupArea").value]||0)+Number(AREA_SURCHARGES[document.getElementById("destinationArea").value]||0);}
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function geocodeAddress(address,area){const query=(address+", "+area+", Médéa, Algeria").trim();if(geocodeCache.has(query))return geocodeCache.get(query);const q=encodeURIComponent(query);const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=dz&q="+q,{headers:{"Accept-Language":"ar,fr,en"}});if(!response.ok)throw new Error("تعذر الاتصال بخدمة تحديد المواقع");const results=await response.json();if(!results.length)throw new Error("لم يتم العثور على العنوان: "+query);const point={lat:Number(results[0].lat),lon:Number(results[0].lon)};geocodeCache.set(query,point);return point;}
-async function calculateRoute(){const from=document.getElementById("pickupArea").value,to=document.getElementById("destinationArea").value,status=document.getElementById("routeStatus"),button=document.getElementById("routeButton");if(!from||!to){status.textContent="اختر منطقتي الاستلام والتوصيل أولاً.";return;}button.disabled=true;button.textContent="جارٍ حساب الطريق...";status.textContent="جارٍ تحديد المنطقتين وحساب مسافة الطريق التقريبية...";try{const p1=await geocodeAddress(from,"Médéa"),p2=await geocodeAddress(to,"Médéa");const response=await fetch("https://router.project-osrm.org/route/v1/driving/"+p1.lon+","+p1.lat+";"+p2.lon+","+p2.lat+"?overview=false&steps=false");if(!response.ok)throw new Error("تعذر حساب الطريق");const data=await response.json();if(data.code!=="Ok"||!data.routes||!data.routes.length)throw new Error("لا يوجد مسار طريق متاح");routeDistanceKm=Math.round(data.routes[0].distance/100)/10;distanceSource="map";document.getElementById("distance").value=routeDistanceKm;status.textContent="المسافة التقريبية بين المنطقتين: "+routeDistanceKm+" كم. قد تختلف عن المسافة من وإلى باب المنزل؛ يمكنك تصحيحها يدوياً.";calculate();}catch(error){routeDistanceKm=null;distanceSource="manual";status.textContent=error.message+" — أدخل المسافة الفعلية يدوياً."; }finally{button.disabled=false;button.textContent="📍 احسب مسافة الطريق بالخريطة";}}
+async function geocodeArea(area){
+ const query=area+", Médéa, Algeria";
+ if(geocodeCache.has(area)) return geocodeCache.get(area);
+ const params=new URLSearchParams({format:"jsonv2",limit:"5",countrycodes:"dz",q:query,viewbox:"2.60,36.34,2.90,36.18",bounded:"1"});
+ const response=await fetch("https://nominatim.openstreetmap.org/search?"+params.toString(),{headers:{"Accept-Language":"ar,fr,en"}});
+ if(!response.ok) throw new Error("تعذر الاتصال بخدمة تحديد المواقع");
+ const results=await response.json();
+ if(!results.length) throw new Error("لم يتم العثور على منطقة «"+area+"» داخل مدينة المدية على الخريطة");
+ const point={lat:Number(results[0].lat),lon:Number(results[0].lon)};
+ if(!Number.isFinite(point.lat)||!Number.isFinite(point.lon)) throw new Error("إحداثيات المنطقة غير صالحة");
+ geocodeCache.set(area,point);
+ return point;
+}
+async function calculateRoute(){
+ const from=document.getElementById("pickupArea").value,to=document.getElementById("destinationArea").value;
+ const status=document.getElementById("routeStatus"),button=document.getElementById("routeButton");
+ if(!from||!to){status.textContent="اختر منطقتي الاستلام والتوصيل أولاً.";return;}
+ if(from===to){status.textContent="المنطقتان نفسهما. أدخل المسافة الفعلية بين العنوانين يدوياً للحصول على سعر أدق.";return;}
+ button.disabled=true;button.textContent="جارٍ حساب الطريق...";status.textContent="جارٍ تحديد المنطقتين داخل مدينة المدية ثم حساب مسافة الطريق...";
+ try{
+  const p1=await geocodeArea(from),p2=await geocodeArea(to);
+  const url="https://router.project-osrm.org/route/v1/driving/"+p1.lon+","+p1.lat+";"+p2.lon+","+p2.lat+"?overview=false&steps=false";
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("تعذر الاتصال بخدمة حساب الطرق");
+  const data=await response.json();
+  if(data.code!=="Ok"||!data.routes||!data.routes.length) throw new Error("لم يتم العثور على طريق صالح بين المنطقتين");
+  const km=Number(data.routes[0].distance)/1000;
+  if(!Number.isFinite(km)||km<=0||km>40) throw new Error("نتيجة المسافة غير منطقية؛ لم نعتمدها لتجنب حساب سعر خاطئ");
+  routeDistanceKm=Math.round(km*10)/10;distanceSource="map";
+  document.getElementById("distance").value=routeDistanceKm;
+  status.textContent="المسافة التقريبية بين مركزي المنطقتين: "+routeDistanceKm+" كم. قد تختلف عن المسافة الفعلية من باب إلى باب؛ صححها يدوياً عند الحاجة.";
+  calculate();
+ }catch(error){
+  routeDistanceKm=null;distanceSource="manual";
+  status.textContent=error.message+" — لم نعتمد مسافة غير مؤكدة. أدخل المسافة الفعلية يدوياً.";
+ }finally{
+  button.disabled=false;button.textContent="📍 احسب مسافة الطريق بالخريطة";
+ }
+}
 
 function basePrice(km){
  const k=Math.ceil(km);
