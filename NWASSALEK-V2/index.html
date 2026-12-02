@@ -809,9 +809,9 @@ function sendOrder(){
 
  if(!km||km<=0){alert(t.invalidDistance);return;}
 
- const base=basePrice(km);
+ const base=basePrice(km)+areaSurcharge();
 
- const price=base===null?"À confirmer":finalDeliveryPrice(base,km)+" DZD"+(km>20?" (admin approval required)":"");
+ const price=finalDeliveryPrice(base,km)+" DZD"+(km>20?" (admin approval required)":"");
 
  const message=
 
