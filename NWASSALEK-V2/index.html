@@ -311,6 +311,10 @@ footer a{color:white;text-decoration:none;margin:0 8px}
     <div><label data-i="pickupAreaLabel">منطقة الاستلام</label><select id="pickupArea"><option value="">اختر منطقة الاستلام</option></select></div>
     <div><label data-i="destinationAreaLabel">منطقة التوصيل</label><select id="destinationArea"><option value="">اختر منطقة التوصيل</option></select></div>
    </div>
+   <label data-i="pickup">عنوان الاستلام بالتفصيل</label>
+   <input id="pickup" placeholder="الشارع، رقم المنزل أو محل معروف" onchange="clearRouteDistance()">
+   <label data-i="destination">عنوان التوصيل بالتفصيل</label>
+   <input id="destination" placeholder="الشارع، رقم المنزل أو محل معروف" onchange="clearRouteDistance()">
    <button class="primary full" type="button" id="routeButton" onclick="calculateRoute()">📍 احسب مسافة الطريق بالخريطة</button>
    <p id="routeStatus" class="status" aria-live="polite">اختر المنطقتين ثم اضغط لحساب مسافة الطريق.</p>
    <label data-i="distanceLabel">المسافة بالكيلومتر (إدخال يدوي عند الحاجة)</label>
@@ -356,10 +360,7 @@ footer a{color:white;text-decoration:none;margin:0 8px}
 
    </div>
 
-   <label data-i="pickup">تفاصيل عنوان الاستلام (الشارع/رقم المنزل)</label>
-   <input id="pickup" placeholder="اكتب العنوان بالتفصيل">
-   <label data-i="destination">تفاصيل عنوان التوصيل (الشارع/رقم المنزل)</label>
-   <input id="destination" placeholder="اكتب العنوان بالتفصيل">
+
 
    <label id="detailsLabel" data-i="details">تفاصيل الطلب</label>
 
