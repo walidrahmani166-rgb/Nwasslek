@@ -72,7 +72,9 @@ header{
 
 .logo span{color:var(--red)}
 
-.langs{display:flex;gap:6px}
+.langs{display:flex;gap:6px;align-items:center}
+.sound-toggle{background:var(--dark);color:#fff;border:1px solid var(--border);padding:7px 10px;border-radius:9px;font-size:15px}
+.sound-toggle[aria-pressed="true"]{border-color:var(--red);color:#ff6672}
 
 .langs button{
 
@@ -84,7 +86,14 @@ header{
 
 .langs button.active{background:var(--red);border-color:var(--red)}
 
-.hero{text-align:center;padding:65px 15px 45px}
+.hero{text-align:center;padding:65px 15px 45px;position:relative;overflow:hidden}
+.bike-ride{display:inline-block;font-size:38px;margin:8px 0 0;animation:bikeRide 3.8s ease-in-out infinite}
+@keyframes bikeRide{0%,100%{transform:translateX(-12px) rotate(-3deg)}50%{transform:translateX(12px) rotate(3deg)}}
+.price strong.price-pop{animation:pricePop .32s ease}
+@keyframes pricePop{0%{transform:scale(.92)}65%{transform:scale(1.08)}100%{transform:scale(1)}}
+.service .emoji{transition:transform .25s}
+.service:hover .emoji,.service.selected .emoji{transform:translateY(-3px) scale(1.12)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
 
 .hero .tag{
 
@@ -229,6 +238,7 @@ footer a{color:white;text-decoration:none;margin:0 8px}
   <div class="logo">NWASSA<span>LEK</span></div>
 
   <div class="langs">
+   <button class="sound-toggle" id="soundToggle" type="button" aria-label="Toggle sound" aria-pressed="false" onclick="toggleSound()">🔇</button>
 
    <button class="active" onclick="setLang('ar',this)">AR</button>
 
@@ -249,6 +259,7 @@ footer a{color:white;text-decoration:none;margin:0 8px}
   <div class="tag" data-i="tag">خدمة التوصيل في المدية والمناطق المجاورة</div>
 
   <h1>نوصلك <span>وين ما كنت</span></h1>
+   <div class="bike-ride" aria-hidden="true">🏍️</div>
 
   <p data-i="heroText">ماكلة، طرود، أدوية وكل ما تحتاجه. اطلب توصيلك بسهولة وسرعة.</p>
 
@@ -653,21 +664,15 @@ function updateDetailsLabel(){
 }
 
 function basePrice(km){
-
- if(km<=1) return 150;
-
- if(km<=3) return 200;
-
- if(km<=5) return 250;
-
- if(km<=7) return 300;
-
- if(km<=9) return 350;
-
- if(km<=10) return 400;
-
- return null;
-
+ const k=Math.ceil(km);
+ const ladder={1:200,2:230,3:260,4:290,5:320,6:350,7:380,8:415,9:450,10:500};
+ if(k<=10) return ladder[k];
+ return 500+(k-10)*50;
+}
+function weatherRate(km){return km>10?0.25:0.15;}
+function finalDeliveryPrice(base,km){
+ const total=weatherExtra?base*(1+weatherRate(km)):base;
+ return Math.ceil(total/10)*10;
 }
 
 function calculate(){
@@ -706,16 +711,16 @@ function calculate(){
 
  }
 
- const finalPrice=weatherExtra?Math.ceil((base*1.15)/10)*10:base;
-
+ const finalPrice=finalDeliveryPrice(base,km);
  priceEl.textContent=finalPrice+" DZD";
+ priceEl.classList.remove("price-pop");
+ void priceEl.offsetWidth;
+ priceEl.classList.add("price-pop");
 
  noteEl.textContent=translations[currentLang].estimatedPrice;
 
  weatherEl.textContent=weatherExtra?
-
-  translations[currentLang].weatherOn:
-
+  translations[currentLang].weatherOn.replace("15%",Math.round(weatherRate(km)*100)+"%"):
   (weatherLoaded?translations[currentLang].weatherOff:"");
 
 }
@@ -786,9 +791,7 @@ function sendOrder(){
 
  const base=basePrice(km);
 
- const price=base===null?"À confirmer":
-
-  (weatherExtra?Math.ceil((base*1.15)/10)*10:base)+" DZD";
+ const price=base===null?"À confirmer":finalDeliveryPrice(base,km)+" DZD"+(km>20?" (admin approval required)":"");
 
  const message=
 
@@ -814,14 +817,45 @@ Notes: ${notes}`;
 
  const whatsappURL="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
 
+ playSound("success");
  alert(t.sent);
-
  window.open(whatsappURL,"_blank");
 
 }
 
+let soundEnabled=false;
+let audioContext=null;
+function toggleSound(){
+ soundEnabled=!soundEnabled;
+ const btn=document.getElementById("soundToggle");
+ btn.setAttribute("aria-pressed",String(soundEnabled));
+ btn.textContent=soundEnabled?"🔊":"🔇";
+ if(soundEnabled) playSound("click");
+}
+function playSound(kind="click"){
+ if(!soundEnabled) return;
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx) return;
+  audioContext=audioContext||new AudioCtx();
+  if(audioContext.state==="suspended") audioContext.resume();
+  const now=audioContext.currentTime;
+  const notes=kind==="success"?[660,880,1100]:kind==="price"?[520,680]:[420];
+  notes.forEach((hz,i)=>{
+   const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+   osc.type="sine";osc.frequency.value=hz;
+   gain.gain.setValueAtTime(.0001,now+i*.09);
+   gain.gain.exponentialRampToValueAtTime(.07,now+i*.09+.015);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+i*.09+.13);
+   osc.connect(gain);gain.connect(audioContext.destination);
+   osc.start(now+i*.09);osc.stop(now+i*.09+.14);
+  });
+ }catch(e){}
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest("button")&&!e.target.closest("#soundToggle")) playSound("click");
+});
 checkWeather();
-
 updateDetailsLabel();
 
 </script>
